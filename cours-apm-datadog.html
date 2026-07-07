@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours APM Datadog — Prépa certif</title>
+<style>
+  :root {
+    --dd-purple: #632CA6;
+    --dd-purple-dark: #4A1D82;
+    --dd-purple-light: #F3EEFA;
+    --dd-blue: #1D63ED;
+    --dd-blue-light: #E8F0FE;
+    --dd-yellow: #F6B41F;
+    --dd-yellow-light: #FEF8E7;
+    --dd-red: #E62521;
+    --dd-red-light: #FDEAEA;
+    --dd-green: #00A45B;
+    --dd-green-light: #E5F6EE;
+    --dd-teal: #0BA5A5;
+    --dd-teal-light: #E6F6F6;
+    --text: #1A1A2E;
+    --text-muted: #5B6478;
+    --bg: #FCFCFD;
+    --card-bg: #FFFFFF;
+    --border: #E5E7EB;
+    --code-bg: #1E1E2E;
+    --code-text: #F8F8F2;
+    --code-comment: #6E7C99;
+    --code-string: #A5E844;
+    --code-keyword: #C084FC;
+    --code-flag: #F6B41F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 0; min-height: 100vh; }
+  /* ==== SIDEBAR ==== */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    background: linear-gradient(180deg, #2A0F4C 0%, #4A1D82 100%);
+    color: #fff;
+    padding: 32px 24px;
+    overflow-y: auto;
+    font-size: 14px;
+  }
+  .sidebar .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 700; margin-bottom: 32px;
+    padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .sidebar .brand .paw { font-size: 24px; }
+  .sidebar .nav-section { margin-bottom: 20px; }
+  .sidebar .nav-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5); margin-bottom: 8px;
+  }
+  .sidebar a {
+    display: block; color: rgba(255,255,255,0.85);
+    text-decoration: none; padding: 6px 10px; border-radius: 6px;
+    margin-bottom: 2px; transition: all 0.15s;
+    font-weight: 500;
+  }
+  .sidebar a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .sidebar .nav-sub {
+    padding-left: 12px; font-size: 13px; font-weight: 400;
+    color: rgba(255,255,255,0.65);
+  }
+  .sidebar .footer-note {
+    margin-top: 40px; padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 12px; color: rgba(255,255,255,0.5);
+  }
+  /* ==== MAIN ==== */
+  main {
+    padding: 60px 60px 120px 60px;
+    max-width: 900px;
+  }
+  /* ==== HERO ==== */
+  .hero {
+    background: linear-gradient(135deg, #632CA6 0%, #4A1D82 60%, #2A0F4C 100%);
+    color: #fff;
+    padding: 48px;
+    border-radius: 20px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; top: -30px; right: -30px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(246,180,31,0.25) 0%, transparent 70%);
+  }
+  .hero .eyebrow {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em;
+    color: #F6B41F; font-weight: 600; margin-bottom: 12px;
+  }
+  .hero h1 { font-size: 42px; line-height: 1.15; margin-bottom: 16px; font-weight: 700; letter-spacing: -0.02em; }
+  .hero p { font-size: 17px; opacity: 0.9; max-width: 600px; }
+  .hero .meta {
+    display: flex; gap: 24px; margin-top: 28px;
+    padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 14px;
+  }
+  .hero .meta span { color: rgba(255,255,255,0.85); }
+  .hero .meta strong { color: #F6B41F; }
+
+  /* ==== HEADINGS ==== */
+  h2 {
+    font-size: 32px; font-weight: 700; letter-spacing: -0.01em;
+    margin: 60px 0 20px 0;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--dd-purple);
+    display: inline-block;
+    color: var(--text);
+  }
+  h3 {
+    font-size: 22px; font-weight: 650;
+    margin: 40px 0 14px 0;
+    color: var(--dd-purple-dark);
+  }
+  h4 {
+    font-size: 17px; font-weight: 600;
+    margin: 24px 0 10px 0;
+    color: var(--text);
+  }
+  p { margin-bottom: 16px; color: var(--text); }
+  strong { color: var(--text); font-weight: 650; }
+  em { color: var(--dd-purple-dark); font-style: normal; font-weight: 600; }
+
+  /* ==== DOMAIN MARKER ==== */
+  .domain-marker {
+    display: flex; align-items: baseline; gap: 16px;
+    margin-top: 80px; margin-bottom: 8px;
+  }
+  .domain-marker .num {
+    font-size: 72px; font-weight: 800; color: var(--dd-purple);
+    line-height: 1; letter-spacing: -0.05em;
+    opacity: 0.15;
+  }
+  .domain-marker .info .eyebrow {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--dd-purple); font-weight: 700;
+  }
+  .domain-marker .info h2 {
+    border: none; margin: 0; padding: 0; font-size: 36px; display: block;
+  }
+
+  /* ==== CALLOUTS ==== */
+  .callout {
+    padding: 18px 22px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border-left: 4px solid;
+    position: relative;
+  }
+  .callout .label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout ul, .callout ol { margin: 8px 0 0 20px; }
+  .callout li { margin-bottom: 4px; }
+
+  .retenir { background: var(--dd-yellow-light); border-color: var(--dd-yellow); }
+  .retenir .label { color: #A16800; }
+
+  .piege { background: var(--dd-red-light); border-color: var(--dd-red); }
+  .piege .label { color: #8B0F0C; }
+
+  .scenario { background: var(--dd-blue-light); border-color: var(--dd-blue); }
+  .scenario .label { color: #0A3D91; }
+
+  .mnemo { background: var(--dd-teal-light); border-color: var(--dd-teal); }
+  .mnemo .label { color: #076666; }
+
+  .quiz {
+    background: var(--dd-purple-light); border-color: var(--dd-purple);
+    padding: 20px 22px;
+  }
+  .quiz .label { color: var(--dd-purple-dark); }
+  .quiz-question { font-weight: 600; margin: 8px 0 14px 0; }
+  .quiz-answer {
+    background: rgba(255,255,255,0.6);
+    padding: 12px 14px; border-radius: 8px;
+    font-size: 15px;
+    border: 1px dashed var(--dd-purple);
+  }
+  .quiz-answer strong { color: var(--dd-purple-dark); }
+
+  .success { background: var(--dd-green-light); border-color: var(--dd-green); }
+  .success .label { color: #005530; }
+
+  /* ==== CODE ==== */
+  code {
+    background: #F0EBF9;
+    color: var(--dd-purple-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+    font-size: 0.88em;
+    font-weight: 500;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 20px 22px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 1.65;
+    border: 1px solid #2A2A3E;
+    position: relative;
+  }
+  pre code {
+    background: transparent;
+    color: var(--code-text);
+    padding: 0;
+    font-size: inherit;
+    font-weight: normal;
+  }
+  pre .c-comment { color: var(--code-comment); font-style: italic; }
+  pre .c-key { color: var(--code-keyword); }
+  pre .c-str { color: var(--code-string); }
+  pre .c-flag { color: var(--code-flag); }
+  pre .c-arrow { color: #F6B41F; }
+
+  /* ==== TABLES ==== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: var(--card-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    font-size: 15px;
+  }
+  th {
+    background: var(--dd-purple);
+    color: #fff;
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #FAFAFC; }
+
+  /* ==== ARCHITECTURE DIAGRAM ==== */
+  .arch-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #F7F5FB;
+    padding: 24px 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    border: 1px solid #E5DFF0;
+  }
+  .arch-box {
+    background: #fff;
+    border: 2px solid var(--dd-purple);
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 130px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(99,44,166,0.1);
+  }
+  .arch-box.dim { border-color: var(--dd-blue); background: #F0F6FF; }
+  .arch-box.cloud { border-color: var(--dd-green); background: #EEF9F3; }
+  .arch-box small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; margin-top: 3px; }
+  .arch-arrow { font-size: 22px; color: var(--dd-purple); font-weight: bold; }
+
+  /* ==== KEY FACT CARDS ==== */
+  .fact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 24px 0;
+  }
+  .fact-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    border-left: 4px solid var(--dd-purple);
+  }
+  .fact-card .num {
+    font-size: 11px; font-weight: 700;
+    color: var(--dd-purple); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .fact-card .fact { font-weight: 600; font-size: 15px; margin-bottom: 4px; color: var(--text); }
+  .fact-card .detail { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ==== COMPARISON ==== */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .compare > div {
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .compare .vs-good { background: var(--dd-green-light); border-color: var(--dd-green); }
+  .compare .vs-bad { background: var(--dd-red-light); border-color: var(--dd-red); }
+  .compare .vs-label {
+    font-weight: 700; margin-bottom: 8px; font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .vs-good .vs-label { color: #005530; }
+  .vs-bad .vs-label { color: #8B0F0C; }
+
+  /* ==== TRACE VISUAL ==== */
+  .trace-viz {
+    background: #FAFAFC;
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .trace-span {
+    display: flex; align-items: center; gap: 8px;
+    padding: 3px 0;
+  }
+  .trace-bar {
+    height: 20px; border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* ==== CHECKLIST ==== */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    padding: 10px 0 10px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    font-size: 15px;
+  }
+  .checklist li:before {
+    content: "☐"; position: absolute; left: 0; top: 8px;
+    color: var(--dd-purple); font-size: 20px;
+    font-weight: bold;
+  }
+
+  /* ==== FLAMEGRAPH DIVIDER ==== */
+  .section-divider {
+    display: flex; align-items: center; gap: 3px;
+    margin: 60px 0 40px 0; height: 6px;
+    opacity: 0.7;
+  }
+  .section-divider span {
+    height: 100%; border-radius: 2px;
+  }
+  .section-divider span:nth-child(1) { flex: 3; background: var(--dd-purple); }
+  .section-divider span:nth-child(2) { flex: 1.5; background: var(--dd-blue); }
+  .section-divider span:nth-child(3) { flex: 2; background: var(--dd-yellow); }
+  .section-divider span:nth-child(4) { flex: 0.8; background: var(--dd-green); }
+  .section-divider span:nth-child(5) { flex: 1.2; background: var(--dd-teal); }
+
+  /* ==== NUMBERS ==== */
+  .big-num {
+    display: inline-block;
+    background: var(--dd-purple);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ==== RESPONSIVE ==== */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    main { padding: 30px 20px 60px 20px; }
+    .fact-grid { grid-template-columns: 1fr; }
+    .compare { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+  }
+
+  /* ==== PRINT ==== */
+  @media print {
+    .sidebar { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    main { padding: 20px; max-width: 100%; }
+    pre { break-inside: avoid; }
+    .callout { break-inside: avoid; }
+    .quiz { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="paw">🐾</span>
+      <span>APM Prep</span>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Vue d'ensemble</div>
+      <a href="#intro">Comment ce cours marche</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Domaine 1</div>
+      <a href="#d1">APM Fundamentals</a>
+      <a class="nav-sub" href="#d1-rationale">Rationale &amp; approche</a>
+      <a class="nav-sub" href="#d1-arch">Architectures</a>
+      <a class="nav-sub" href="#d1-lang">Langages &amp; auto-instr</a>
+      <a class="nav-sub" href="#d1-tracer">OOTB vs Community</a>
+      <a class="nav-sub" href="#d1-tag">Tagging (UST)</a>
+      <a class="nav-sub" href="#d1-retention">Retention APM</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Domaine 2</div>
+      <a href="#d2">Instrumentation</a>
+      <a class="nav-sub" href="#d2-libs">Tracing Libraries</a>
+      <a class="nav-sub" href="#d2-types">Types d'instrumentation</a>
+      <a class="nav-sub" href="#d2-agent">Agent Architecture</a>
+      <a class="nav-sub" href="#d2-sampling">Sampling vs Retention</a>
+      <a class="nav-sub" href="#d2-security">Data Security</a>
+      <a class="nav-sub" href="#d2-profiler">Continuous Profiler</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Domaine 3</div>
+      <a href="#d3">Insight Discovery</a>
+      <a class="nav-sub" href="#d3-catalog">Software Catalog</a>
+      <a class="nav-sub" href="#d3-search">Search Syntax</a>
+      <a class="nav-sub" href="#d3-live">Live vs Retained</a>
+      <a class="nav-sub" href="#d3-profviz">Profiler Views</a>
+      <a class="nav-sub" href="#d3-deploy">Deployment Tracking</a>
+      <a class="nav-sub" href="#d3-error">Error Tracking</a>
+      <a class="nav-sub" href="#d3-span">Span Summary</a>
+      <a class="nav-sub" href="#d3-dash">Service Dashboards</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Domaine 4</div>
+      <a href="#d4">Troubleshooting</a>
+      <a class="nav-sub" href="#d4-search">Trace Search</a>
+      <a class="nav-sub" href="#d4-monitors">Monitors &amp; SLOs</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Bonus</div>
+      <a href="#pieges">Pièges classiques</a>
+      <a href="#checklist">Checklist finale</a>
+      <a href="#strategy">Stratégie examen</a>
+    </div>
+    <div class="footer-note">
+      Version 1 · Basé sur guide d'examen<br>APM &amp; Distributed Tracing 2025
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" id="intro">
+      <div class="eyebrow">Certification Datadog · Prépa personnalisée</div>
+      <h1>APM &amp; Distributed Tracing<br>Fundamentals</h1>
+      <p>Un cours pensé pour que tu retiennes sans y penser. Chaque concept est ancré à un scénario réel, chaque fait clé revient trois fois sous des angles différents, chaque piège est signalé avant que tu tombes dedans.</p>
+      <div class="meta">
+        <span>📖 <strong>4 domaines</strong> · plan officiel exam</span>
+        <span>⏱️ <strong>~4h de lecture</strong> · sur 2-3 sessions</span>
+        <span>🎯 <strong>90 questions</strong> · 2h · QCM</span>
+      </div>
+    </section>
+
+    <!-- HOW THIS COURSE WORKS -->
+    <h3>Comment ce cours est construit (à lire une fois)</h3>
+    <p>Les encadrés colorés qui reviennent tout au long du cours ont chacun une fonction précise. Ton cerveau va s'y habituer et associer la couleur à la nature du contenu automatiquement — c'est fait exprès.</p>
+
+    <div class="fact-grid">
+      <div class="fact-card" style="border-left-color: var(--dd-yellow);">
+        <div class="num" style="color: #A16800;">Jaune</div>
+        <div class="fact">À retenir</div>
+        <div class="detail">Les faits que tu dois savoir par cœur pour la certif.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-red);">
+        <div class="num" style="color: #8B0F0C;">Rouge</div>
+        <div class="fact">Piège fréquent</div>
+        <div class="detail">Ce que le QCM va essayer de te faire confondre.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-blue);">
+        <div class="num" style="color: #0A3D91;">Bleu</div>
+        <div class="fact">Scénario PSE</div>
+        <div class="detail">Une situation client réelle qui illustre le concept.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-teal);">
+        <div class="num" style="color: #076666;">Turquoise</div>
+        <div class="fact">Mnémonique</div>
+        <div class="detail">Une astuce mémoire pour ancrer un fait tricky.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-purple);">
+        <div class="num">Violet</div>
+        <div class="fact">Auto-test</div>
+        <div class="detail">Une mini-question, essaye avant de lire la réponse.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-green);">
+        <div class="num" style="color: #005530;">Vert</div>
+        <div class="fact">Bonne réponse</div>
+        <div class="detail">Ce qui est correct / la best practice.</div>
+      </div>
+    </div>
+
+    <div class="section-divider"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================= -->
+    <!-- DOMAINE 1 : FUNDAMENTALS                      -->
+    <!-- ============================================= -->
+    <div class="domain-marker" id="d1">
+      <div class="num">01</div>
+      <div class="info">
+        <div class="eyebrow">Domaine 1</div>
+        <h2>APM Fundamentals</h2>
+      </div>
+    </div>
+    <p style="font-size: 17px; color: var(--text-muted); max-width: 700px;">Les bases théoriques : pourquoi l'APM existe, comment Datadog l'aborde, les architectures possibles, et les concepts qui reviennent partout (tags, retention).</p>
+
+    <!-- 1.1 -->
+    <h3 id="d1-rationale">1.1 · Pourquoi l'APM existe</h3>
+
+    <div class="callout scenario">
+      <div class="label">🎬 Scénario PSE</div>
+      <p>Un customer t'écrit : <em>"On a des alertes de latence sur notre appli mais on ne sait pas quel service coince. On a 30 microservices."</em> Sans APM, il ne pourra jamais te dire précisément d'où vient le problème. C'est pile pour ça que l'APM existe.</p>
+    </div>
+
+    <p>L'APM (Application Performance Monitoring) résout <strong>trois problèmes</strong> qui deviennent critiques dès qu'une appli est plus grosse qu'un monolithe :</p>
+
+    <table>
+      <thead><tr><th>Question</th><th>Ce que l'APM te dit</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Où ça coince ?</strong></td><td>Le service précis dans une chaîne d'appels</td></tr>
+        <tr><td><strong>Pourquoi ça coince ?</strong></td><td>La méthode / requête DB / appel externe exact</td></tr>
+        <tr><td><strong>Quel impact ?</strong></td><td>Combien d'utilisateurs et de requêtes touchés</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.2 · L'approche Datadog : trois piliers</h3>
+    <p>Retiens ces trois piliers, ils reviennent sans arrêt dans le reste du cours :</p>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="num">Pilier 1</div>
+        <div class="fact">Distributed Tracing</div>
+        <div class="detail">Suit une requête à travers <strong>tous</strong> les services qu'elle traverse.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Pilier 2</div>
+        <div class="fact">Trace Metrics (RED)</div>
+        <div class="detail"><strong>R</strong>equests, <strong>E</strong>rrors, <strong>D</strong>uration — calculées sur 100% du trafic.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Pilier 3</div>
+        <div class="fact">Continuous Profiler</div>
+        <div class="detail">Montre la <strong>ligne de code exacte</strong> qui consomme CPU/mémoire.</div>
+      </div>
+    </div>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir</div>
+      <p>Les <strong>RED metrics sont calculées sur 100% du trafic</strong>, même si tu fais du sampling. Le sampling affecte les traces individuelles retenues, pas les métriques agrégées. Cette question tombe régulièrement à l'examen.</p>
+    </div>
+
+    <!-- 1.3 -->
+    <h3 id="d1-arch">1.3 · Les architectures de tracing</h3>
+    <p>La lib de tracing envoie les données à un intermédiaire (l'Agent ou équivalent), qui forward vers Datadog. Cet intermédiaire varie selon l'infra :</p>
+
+    <h4>Mode 1 · Agent sur host (le plus courant)</h4>
+    <div class="arch-diagram">
+      <div class="arch-box">App + tracer<small>tracing library</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box dim">Datadog Agent<small>sur le host</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box cloud">Datadog</div>
+    </div>
+    <p style="font-size: 14px; color: var(--text-muted);">La lib envoie sur <code>localhost:8126</code> (traces) et <code>localhost:8125</code> (metrics). L'Agent forward vers Datadog.</p>
+
+    <h4>Mode 2 · Container / Kubernetes</h4>
+    <div class="arch-diagram">
+      <div class="arch-box">Pod app<small>+ tracer</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box dim">Agent DaemonSet<small>1 par node</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box cloud">Datadog</div>
+    </div>
+    <p style="font-size: 14px; color: var(--text-muted);">Un Agent tourne en pod sur chaque node. Les apps du node lui envoient leurs traces via l'IP du host ou via un service Kubernetes.</p>
+
+    <h4>Mode 3 · Serverless (AWS Lambda)</h4>
+    <div class="arch-diagram">
+      <div class="arch-box">Fonction Lambda<small>+ tracer</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box dim">Datadog Lambda Extension<small>layer AWS</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box cloud">Datadog</div>
+    </div>
+    <p style="font-size: 14px; color: var(--text-muted);">Pas d'Agent classique — la Datadog Lambda Extension joue son rôle. Elle s'installe comme une layer Lambda.</p>
+
+    <h4>Mode 4 · OpenTelemetry (vendor-neutral)</h4>
+    <div class="arch-diagram">
+      <div class="arch-box">App + OTel SDK</div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box dim">OTel Collector<small>+ Datadog Exporter</small></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box cloud">Datadog</div>
+    </div>
+    <p style="font-size: 14px; color: var(--text-muted);">Alternative : envoyer OTLP directement au Datadog Agent (ports 4317 gRPC / 4318 HTTP).</p>
+
+    <div class="callout mnemo">
+      <div class="label">🧠 Mnémonique pour les ports</div>
+      <p><strong>8126 = les tRACES</strong> (le "26" ressemble à "traces" phonétiquement, imagine "8-1-traces"). <strong>8125 = les MÉTRIQUES</strong> (DogStatsD, historiquement le premier truc que faisait l'Agent). Le "6" vient après le "5" comme les traces sont venues après les metrics dans l'histoire Datadog.</p>
+    </div>
+
+    <!-- 1.4 -->
+    <h3 id="d1-lang">1.4 · Auto-instrumentation par langage</h3>
+    <p>L'auto-instrumentation = la lib s'injecte dans ton code sans que tu écrives une ligne. Chaque langage a sa méthode :</p>
+
+    <table>
+      <thead><tr><th>Langage</th><th>Comment on active</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Java</strong></td><td><code>-javaagent:dd-java-agent.jar</code> (flag JVM)</td></tr>
+        <tr><td><strong>.NET</strong></td><td>Variables d'env <code>CORECLR_*</code> qui activent le CLR Profiling API</td></tr>
+        <tr><td><strong>Python</strong></td><td><code>ddtrace-run python app.py</code> (wrapper)</td></tr>
+        <tr><td><strong>Node.js</strong></td><td><code>require('dd-trace').init()</code> en <strong>première ligne</strong> du code</td></tr>
+        <tr><td><strong>Ruby</strong></td><td><code>require 'ddtrace/auto_instrument'</code></td></tr>
+        <tr><td><strong>Go</strong></td><td>Imports manuels des packages ddtrace (pas vraiment "auto")</td></tr>
+        <tr><td><strong>PHP</strong></td><td>Extension PHP installée au niveau système</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège fréquent · JAVA</div>
+      <p>Pour Java, <code>-javaagent</code> doit être <strong>AVANT</strong> <code>-jar</code>. C'est une <em>option JVM</em>, pas un argument d'application. Si tu mets <code>-jar</code> avant, la JVM ignore le flag et l'APM n'est pas activé.</p>
+    </div>
+
+    <div class="compare">
+      <div class="vs-good">
+        <div class="vs-label">✅ CORRECT</div>
+        <pre style="margin: 0; font-size: 13px;"><code>java <span class="c-flag">-javaagent</span>:dd-java-agent.jar <span class="c-flag">-jar</span> app.jar</code></pre>
+      </div>
+      <div class="vs-bad">
+        <div class="vs-label">❌ FAUX (option ignorée)</div>
+        <pre style="margin: 0; font-size: 13px;"><code>java <span class="c-flag">-jar</span> app.jar <span class="c-flag">-javaagent</span>:...</code></pre>
+      </div>
+    </div>
+
+    <div class="callout quiz">
+      <div class="label">🎯 Auto-test</div>
+      <div class="quiz-question">Un dev te dit : <em>"J'ai ajouté <code>-javaagent</code> à ma commande Java mais je ne vois aucune trace dans Datadog. L'Agent tourne bien."</em> Quelle est ta première question ?</div>
+      <div class="quiz-answer">
+        <strong>Réponse :</strong> Demande-lui la commande complète. La cause probable : <code>-javaagent</code> est placé après <code>-jar</code>, ce qui fait que la JVM l'interprète comme un argument d'application et l'ignore. Il faut déplacer <code>-javaagent</code> AVANT <code>-jar</code>.
+      </div>
+    </div>
+
+    <!-- 1.5 -->
+    <h3 id="d1-tracer">1.5 · OOTB Tracer vs Community Tracer</h3>
+
+    <div class="compare">
+      <div style="background: var(--dd-purple-light); border-color: var(--dd-purple);">
+        <div class="vs-label" style="color: var(--dd-purple-dark);">Datadog OOTB Tracer</div>
+        <ul style="margin-top: 8px;">
+          <li>Maintenu par Datadog</li>
+          <li>Auto-instr pour 100+ frameworks</li>
+          <li>Toutes les features Datadog</li>
+          <li>Recommandé en prod</li>
+        </ul>
+      </div>
+      <div style="background: var(--dd-blue-light); border-color: var(--dd-blue);">
+        <div class="vs-label" style="color: #0A3D91;">Community (OpenTelemetry)</div>
+        <ul style="margin-top: 8px;">
+          <li>Standard open source</li>
+          <li>Vendor-neutral (Datadog, Jaeger…)</li>
+          <li>Couverture parfois moins large</li>
+          <li>Anti vendor lock-in</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Langage non supporté</div>
+      <p>Pour un <strong>langage non supporté</strong> par un Datadog SDK (ex : Elixir, Rust), la solution officielle est d'utiliser <strong>l'OpenTelemetry SDK</strong> et de le laisser envoyer à Datadog. Cette question tombe.</p>
+    </div>
+
+    <!-- 1.6 -->
+    <h3 id="d1-tag">1.6 · Tagging — Unified Service Tagging (UST)</h3>
+    <p>Trois tags <em>réservés</em> qui lient toute ta télémétrie entre elle (traces, logs, metrics, profiles). Sans eux, rien ne se corrèle proprement.</p>
+
+    <div class="fact-grid">
+      <div class="fact-card" style="border-left-color: var(--dd-purple);">
+        <div class="num">Tag 1</div>
+        <div class="fact"><code>env</code></div>
+        <div class="detail">Identifier l'environnement<br><em>Ex : prod, staging, dev</em></div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-blue);">
+        <div class="num">Tag 2</div>
+        <div class="fact"><code>service</code></div>
+        <div class="detail">Nommer le service<br><em>Ex : checkout, payment, frontend</em></div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-yellow);">
+        <div class="num">Tag 3</div>
+        <div class="fact"><code>version</code></div>
+        <div class="detail">Tracker les déploiements<br><em>Ex : 2.1.3, commit hash</em></div>
+      </div>
+    </div>
+
+    <h4>Deux façons de les définir</h4>
+    <pre><code><span class="c-comment"># Option A : variables d'env (préféré K8s / Docker)</span>
+<span class="c-key">DD_ENV</span>=prod <span class="c-key">DD_SERVICE</span>=checkout <span class="c-key">DD_VERSION</span>=2.1.3
+
+<span class="c-comment"># Option B : flags Java</span>
+<span class="c-flag">-Ddd.env</span>=prod <span class="c-flag">-Ddd.service</span>=checkout <span class="c-flag">-Ddd.version</span>=2.1.3</code></pre>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Priorité</div>
+      <p>Si tu définis un tag <strong>à la fois en variable d'env et en flag Java</strong> avec des valeurs différentes, <strong>la variable d'env gagne</strong>.</p>
+    </div>
+
+    <h4>Primary tags</h4>
+    <ul>
+      <li><code>env</code> est le <strong>primary tag obligatoire</strong>, toujours actif.</li>
+      <li>Tu peux ajouter des <strong>additional primary tags</strong> (jusqu'à 100 valeurs uniques chacun).</li>
+      <li>Cas d'usage typiques : <code>availability_zone</code>, <code>datacenter</code>, <code>cluster</code>, <code>region</code>.</li>
+      <li>Un second dropdown apparaît alors sur la Service Page pour scoper.</li>
+    </ul>
+
+    <h4>Custom tags sur tous les spans (Java)</h4>
+    <pre><code><span class="c-flag">-Ddd.trace.span.tags</span>=custom.team:frontend,custom.framework:spring</code></pre>
+    <ul>
+      <li>Le point dans la clé crée une <strong>hiérarchie visuelle</strong> dans l'UI (<code>custom.team</code> et <code>custom.framework</code> sont regroupés sous <code>custom</code>).</li>
+      <li>Pour <strong>filtrer dessus dans le Trace Explorer</strong>, il faut d'abord <strong>créer une facet</strong> (clic sur l'engrenage → Create facet).</li>
+    </ul>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège subtil</div>
+      <p>Les <strong>span-level custom tags</strong> (comme <code>custom.team</code>) ne sont <strong>pas disponibles dans les trace metrics</strong>. Seuls <code>env</code>, <code>service</code>, <code>version</code>, <code>resource</code>, <code>http.status_class/code</code>, host tags et primary tags le sont.</p>
+    </div>
+
+    <!-- 1.7 -->
+    <h3 id="d1-retention">1.7 · Retention APM — LE sujet critique</h3>
+    <p style="background: linear-gradient(90deg, var(--dd-yellow-light) 0%, transparent 100%); padding: 12px 16px; border-left: 4px solid var(--dd-yellow); border-radius: 6px;">Ce concept revient <strong>dans plusieurs questions</strong>. À maîtriser absolument. On y reviendra plusieurs fois dans le cours.</p>
+
+    <h4>Le cycle de vie d'une trace</h4>
+
+    <div style="background: #F7F5FB; padding: 24px; border-radius: 12px; margin: 20px 0; border: 1px solid #E5DFF0;">
+      <div style="display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: center; text-align: center;">
+        <div style="background: #fff; padding: 14px; border-radius: 10px; border: 2px solid var(--dd-blue);">
+          <div style="font-size: 12px; color: var(--dd-blue); font-weight: 700; text-transform: uppercase;">Étape 1</div>
+          <div style="font-weight: 600; margin: 4px 0;">Ingestion</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Toutes les traces envoyées à Datadog</div>
+        </div>
+        <div style="font-size: 24px; color: var(--dd-purple);">→</div>
+        <div style="background: #fff; padding: 14px; border-radius: 10px; border: 2px solid var(--dd-yellow);">
+          <div style="font-size: 12px; color: #A16800; font-weight: 700; text-transform: uppercase;">Étape 2</div>
+          <div style="font-weight: 600; margin: 4px 0;">Live Search</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Dispo <strong>15 minutes</strong></div>
+        </div>
+        <div style="font-size: 24px; color: var(--dd-purple);">→</div>
+        <div style="background: #fff; padding: 14px; border-radius: 10px; border: 2px solid var(--dd-green);">
+          <div style="font-size: 12px; color: #005530; font-weight: 700; text-transform: uppercase;">Étape 3</div>
+          <div style="font-weight: 600; margin: 4px 0;">Retention</div>
+          <div style="font-size: 12px; color: var(--text-muted);">Sous-ensemble gardé <strong>15 jours</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Ce qui est inclus dans le plan APM par défaut</h4>
+    <table>
+      <thead><tr><th>Ressource</th><th>Quantité incluse</th><th>Durée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Ingested spans</strong></td><td><span class="big-num">150 GB</span> par APM host / mois</td><td>15 min (Live)</td></tr>
+        <tr><td><strong>Indexed spans</strong></td><td><span class="big-num">1M</span> par APM host / mois</td><td>15 jours par défaut</td></tr>
+        <tr><td><strong>Custom metrics from spans</strong></td><td>(selon plan infra)</td><td>15 mois</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout mnemo">
+      <div class="label">🧠 Mnémonique</div>
+      <p><strong>1-5-15-15</strong> : <strong>1</strong> million de spans, <strong>15</strong>0 GB d'ingestion, <strong>15</strong> min de Live Search, <strong>15</strong> jours de retention. Le "15" est partout.</p>
+    </div>
+
+    <div class="callout quiz">
+      <div class="label">🎯 Auto-test</div>
+      <div class="quiz-question">Un client te demande : <em>"Je veux chercher une trace d'hier après-midi, elle ne remonte pas."</em> Sur quoi tu cherches en premier ?</div>
+      <div class="quiz-answer">
+        <strong>Réponse :</strong> Live Search ne fait que 15 minutes. Pour hier, il faut basculer en <strong>Retained Search</strong> (fenêtre de temps &gt; 15 min automatiquement). MAIS il faut aussi qu'un <strong>retention filter</strong> ait indexé la trace. Si aucun filter ne match cette trace, elle a été perdue après 15 min. La question suivante est donc : "avez-vous des custom retention filters configurés ?"
+      </div>
+    </div>
+
+    <div class="section-divider"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================= -->
+    <!-- DOMAINE 2 : INSTRUMENTATION                   -->
+    <!-- ============================================= -->
+    <div class="domain-marker" id="d2">
+      <div class="num">02</div>
+      <div class="info">
+        <div class="eyebrow">Domaine 2</div>
+        <h2>Application Instrumentation</h2>
+      </div>
+    </div>
+    <p style="font-size: 17px; color: var(--text-muted); max-width: 700px;">Le côté technique : les libraries, les types d'instrumentation, comment l'Agent fonctionne, sampling, sécurité des données, et le profiler.</p>
+
+    <!-- 2.1 -->
+    <h3 id="d2-libs">2.1 · Datadog Tracing Libraries</h3>
+
+    <p>Chaque tracing library est un morceau de code qui vit <strong>à l'intérieur</strong> de ton app. Elle fait quatre choses :</p>
+    <ol style="margin-left: 24px;">
+      <li>Auto-instrumente les frameworks (Spring, Django, Express…)</li>
+      <li>Génère les spans automatiquement</li>
+      <li>Propage le trace context entre services (via headers HTTP)</li>
+      <li>Envoie les données à l'Agent en local</li>
+    </ol>
+
+    <p style="margin-top: 20px;">Langages officiellement supportés par Datadog :</p>
+    <p><strong>Java · .NET · Python · Node.js · Ruby · Go · PHP · C++</strong></p>
+
+    <!-- 2.2 -->
+    <h3 id="d2-types">2.2 · Types d'instrumentation</h3>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="num">Type 1</div>
+        <div class="fact">Automatic</div>
+        <div class="detail">La library détecte et instrumente les frameworks toute seule. Cas par défaut.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Type 2</div>
+        <div class="fact">Single Step</div>
+        <div class="detail">Agent + lib installés en une seule commande. Setup le plus rapide.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Type 3</div>
+        <div class="fact">Custom (Manual)</div>
+        <div class="detail">Tu ajoutes toi-même des spans dans ton code métier avec l'API du SDK.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Type 4</div>
+        <div class="fact">Dynamic</div>
+        <div class="detail">Ajout de "probes" en live via l'UI Datadog, sans redéployer.</div>
+      </div>
+    </div>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Custom instrumentation</div>
+      <p>Pour créer des <strong>custom spans</strong> sur ton code métier, tu utilises soit l'<strong>API du Datadog SDK</strong> (<code>tracer.trace()</code>), soit l'<strong>API OpenTelemetry</strong>. Pour un langage <strong>non supporté</strong> par Datadog, tu utilises directement <strong>l'OpenTelemetry SDK</strong>.</p>
+    </div>
+
+    <!-- 2.3 -->
+    <h3 id="d2-agent">2.3 · Architecture de l'Agent Datadog</h3>
+
+    <p>L'Agent est un programme qui tourne en local sur le host / dans le node K8s. Ce qu'il fait pour APM :</p>
+    <ol style="margin-left: 24px;">
+      <li>Reçoit les traces des tracing libraries (port <strong>8126</strong>)</li>
+      <li>Reçoit les runtime metrics (port <strong>8125</strong>, DogStatsD)</li>
+      <li>Applique les <strong>ingestion controls</strong> (sampling)</li>
+      <li>Calcule les <strong>trace metrics (RED)</strong> sur 100% du trafic</li>
+      <li>Forward le tout à Datadog</li>
+    </ol>
+
+    <h4>Les ports à connaître par cœur</h4>
+    <table>
+      <thead><tr><th>Port</th><th>Usage</th><th>Protocole</th></tr></thead>
+      <tbody>
+        <tr><td><span class="big-num">8126</span></td><td>Traces APM</td><td>TCP / HTTP</td></tr>
+        <tr><td><span class="big-num">8125</span></td><td>Metrics DogStatsD</td><td>UDP</td></tr>
+        <tr><td><span class="big-num">4317</span></td><td>OTLP gRPC (OpenTelemetry)</td><td>gRPC</td></tr>
+        <tr><td><span class="big-num">4318</span></td><td>OTLP HTTP (OpenTelemetry)</td><td>HTTP</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Activer APM</div>
+      <p>Pour activer l'APM sur l'Agent : <code>DD_APM_ENABLED=true</code>. Par défaut il écoute sur <code>localhost:8126</code>.</p>
+    </div>
+
+    <!-- 2.4 -->
+    <h3 id="d2-sampling">2.4 · Sampling vs Retention (revisité)</h3>
+
+    <p>On a effleuré le sujet au Domaine 1. Ici on l'approfondit — c'est LA distinction que le QCM aime tester.</p>
+
+    <div class="compare">
+      <div style="background: var(--dd-blue-light); border-color: var(--dd-blue);">
+        <div class="vs-label" style="color: #0A3D91;">Sampling — AVANT</div>
+        <p style="margin: 4px 0 8px 0; font-size: 14px;">Décide <strong>combien</strong> de traces sont envoyées à Datadog.</p>
+        <p style="font-size: 14px; margin: 0;">Défaut : ~10 traces/sec par Agent + ~10 erreurs/sec par Agent.</p>
+      </div>
+      <div style="background: var(--dd-yellow-light); border-color: var(--dd-yellow);">
+        <div class="vs-label" style="color: #A16800;">Retention — APRÈS</div>
+        <p style="margin: 4px 0 8px 0; font-size: 14px;">Décide <strong>lesquelles</strong> sont gardées 15 jours parmi celles ingérées.</p>
+        <p style="font-size: 14px; margin: 0;">Via les retention filters (intelligent + custom).</p>
+      </div>
+    </div>
+
+    <h4>Les types de sampling</h4>
+    <table>
+      <thead><tr><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Head-based</strong></td><td>Décision prise au début de la trace. Défaut Datadog.</td></tr>
+        <tr><td><strong>Tail-based</strong></td><td>Décision après que la trace soit terminée. OTel Collector.</td></tr>
+        <tr><td><strong>Adaptive</strong></td><td>Datadog ajuste automatiquement le taux selon le trafic.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Les retention filters</h4>
+    <div class="fact-grid">
+      <div class="fact-card" style="border-left-color: var(--dd-red);">
+        <div class="num" style="color: #8B0F0C;">Filtre 1</div>
+        <div class="fact">Intelligent Retention Filter</div>
+        <div class="detail"><strong>Toujours actif</strong>, non désactivable. Garde erreurs + hautes latences + 1% flat. Ne compte pas dans le quota. <strong>MAIS : ses spans ne peuvent PAS déclencher les Trace Analytics Monitors.</strong></div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-yellow);">
+        <div class="num" style="color: #A16800;">Filtre 2</div>
+        <div class="fact">Default Retention Filters</div>
+        <div class="detail">Activés par défaut (erreurs, latences). Désactivables.</div>
+      </div>
+      <div class="fact-card" style="border-left-color: var(--dd-green);">
+        <div class="num" style="color: #005530;">Filtre 3</div>
+        <div class="fact">Custom Retention Filters</div>
+        <div class="detail">Créés par toi, basés sur n'importe quel tag. Comptent dans le quota. <strong>OBLIGATOIRES pour les Trace Analytics Monitors.</strong></div>
+      </div>
+    </div>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège classique</div>
+      <p>Question type QCM : <em>"Quel filtre est toujours ON ?"</em> → <strong>Intelligent Retention Filter</strong>. Il ne peut pas être désactivé, contrairement aux "default" ou "custom".</p>
+    </div>
+
+    <div class="callout quiz">
+      <div class="label">🎯 Auto-test</div>
+      <div class="quiz-question">Un dev veut créer un Trace Analytics Monitor qui alerte quand des spans avec <code>@user.tier:premium</code> ont un error rate > 5%. L'Intelligent Retention Filter garde déjà 1% de ces spans. Est-ce que ça suffit pour le monitor ?</div>
+      <div class="quiz-answer">
+        <strong>Réponse :</strong> Non. Les Trace Analytics Monitors n'évaluent <strong>PAS</strong> les spans indexés par l'Intelligent Retention Filter (diversity sampling + 1% flat). Il faut créer un <strong>custom retention filter</strong> qui match <code>@user.tier:premium</code>, sinon le monitor ne voit rien.
+      </div>
+    </div>
+
+    <!-- 2.5 -->
+    <h3 id="d2-security">2.5 · APM Data Security</h3>
+    <p>Comment Datadog évite d'ingérer des données sensibles (mots de passe, PII, credit cards, etc.).</p>
+
+    <h4>Ce qui est obfusqué automatiquement dans l'Agent</h4>
+    <table>
+      <thead><tr><th>Type de données</th><th>Obfusqué par défaut ?</th></tr></thead>
+      <tbody>
+        <tr><td>SQL queries</td><td>✅ Oui (valeurs → <code>?</code>)</td></tr>
+        <tr><td>MongoDB queries</td><td>✅ Oui</td></tr>
+        <tr><td>Elasticsearch queries</td><td>✅ Oui</td></tr>
+        <tr><td>HTTP URLs (query strings)</td><td>❌ Non, à activer</td></tr>
+        <tr><td>Stack traces</td><td>❌ Non</td></tr>
+        <tr><td>Credit cards</td><td>❌ Non, à activer</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Les autres leviers</h4>
+    <ul>
+      <li><code>DD_APM_REPLACE_TAGS</code> : env var sur l'Agent pour scrubber des tags spécifiques via regex.</li>
+      <li><strong>Sensitive Data Scanner (SDS)</strong> : scan + redact à l'ingestion, couvre logs / APM / RUM / events. Actions possibles : Redact, Partially redact, Hash, Mask (logs uniquement).</li>
+      <li>Configuration au niveau du tracer : désactiver capture des headers HTTP sensibles, désactiver capture des params, spécifier des identifiants à redacter.</li>
+    </ul>
+
+    <!-- 2.6 -->
+    <h3 id="d2-profiler">2.6 · Continuous Profiler — Profile Collection</h3>
+
+    <div class="callout scenario">
+      <div class="label">🎬 Scénario PSE</div>
+      <p>Un client te dit : <em>"J'ai identifié un endpoint lent via l'APM, la trace montre 500ms passées dans le service <code>checkout</code>. Mais je ne sais pas quelle méthode consomme."</em> C'est pile le use case du Continuous Profiler : passer de "où" (trace) à "quoi dans le code" (profile).</p>
+    </div>
+
+    <h4>Comment on l'active — la méthode universelle</h4>
+    <pre><code><span class="c-key">DD_PROFILING_ENABLED</span>=true</code></pre>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Certif</div>
+      <p>La question type : <em>"Comment activer le profiler ?"</em> → réponse universelle <code>DD_PROFILING_ENABLED=true</code>. Cette variable d'env marche dans <strong>TOUS les langages</strong> (Java, Python, Go, Node, Ruby, PHP, .NET).</p>
+    </div>
+
+    <p>Pour Java spécifiquement, en flag équivalent :</p>
+    <pre><code>java <span class="c-flag">-javaagent</span>:dd-java-agent.jar \
+     <span class="c-flag">-Ddd.profiling.enabled</span>=true \
+     <span class="c-flag">-jar</span> app.jar</code></pre>
+
+    <h4>Caractéristiques à connaître</h4>
+    <ul>
+      <li>Overhead très faible : <strong>~1-5% CPU</strong></li>
+      <li>Données collectées toutes les <strong>60 secondes</strong></li>
+      <li>Corrélé automatiquement avec les traces APM (bouton "View Profile" depuis une trace)</li>
+      <li>Activé via la <strong>tracing library</strong>, pas via l'Agent</li>
+      <li>Langages supportés : Java, .NET, Python, Go, Node.js, Ruby, PHP, natif (C++/Rust)</li>
+    </ul>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège</div>
+      <p>Continuous Profiler <strong>n'est pas supporté sur AWS Lambda pour Ruby</strong>. Toutes les autres combinaisons langage/plateforme sont OK.</p>
+    </div>
+
+    <div class="section-divider"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================= -->
+    <!-- DOMAINE 3 : INSIGHT DISCOVERY                 -->
+    <!-- ============================================= -->
+    <div class="domain-marker" id="d3">
+      <div class="num">03</div>
+      <div class="info">
+        <div class="eyebrow">Domaine 3</div>
+        <h2>Insight Discovery</h2>
+      </div>
+    </div>
+    <p style="font-size: 17px; color: var(--text-muted); max-width: 700px;">L'UI Datadog : où chercher les infos, comment naviguer, quelles features existent et à quoi elles servent.</p>
+
+    <!-- 3.1 -->
+    <h3 id="d3-catalog">3.1 · Software Catalog</h3>
+    <p>La page principale pour voir tous tes services. Ce qu'elle affiche :</p>
+    <ul>
+      <li>Liste des services avec <strong>env</strong>, <strong>last deploy</strong>, <strong>requests/sec</strong>, <strong>error rate</strong>, <strong>latence p95</strong></li>
+      <li>Filtrage par <code>env</code>, <code>team</code>, <code>type</code>, tags</li>
+      <li>Vue <strong>Map</strong> pour voir les dépendances entre services</li>
+      <li>Onglets : Performance, Ownership, Reliability, Security, Costs, Delivery</li>
+    </ul>
+
+    <p>Chaque service a une <strong>Service Health</strong> combinée (monitors + incidents + Watchdog) : Critical / Warning / OK.</p>
+
+    <!-- 3.2 -->
+    <h3 id="d3-search">3.2 · Search Syntax</h3>
+
+    <h4>Structure d'une query</h4>
+    <pre><code><span class="c-key">attribut</span>:valeur <span class="c-flag">AND</span> <span class="c-key">autre_attribut</span>:valeur</code></pre>
+
+    <h4>Opérateurs booléens (case-sensitive)</h4>
+    <table>
+      <thead><tr><th>Opérateur</th><th>Alternative</th><th>Effet</th></tr></thead>
+      <tbody>
+        <tr><td><code>AND</code></td><td><code>&amp;&amp;</code></td><td>Les 2 conditions</td></tr>
+        <tr><td><code>OR</code></td><td><code>||</code></td><td>Une condition au moins</td></tr>
+        <tr><td><code>NOT</code></td><td><code>!</code> ou <code>-</code></td><td>Exclure</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Exemples concrets</h4>
+    <pre><code><span class="c-comment"># checkout en prod</span>
+service:checkout <span class="c-flag">AND</span> env:prod
+
+<span class="c-comment"># checkout sauf beta</span>
+service:checkout <span class="c-flag">AND</span> -version:beta
+
+<span class="c-comment"># erreurs sur 2 services</span>
+status:error <span class="c-flag">AND</span> service:(checkout <span class="c-flag">OR</span> cart)
+
+<span class="c-comment"># attributs custom → préfixe @</span>
+@http.method:POST
+@duration:&gt;1s
+@custom.team:frontend
+
+<span class="c-comment"># ranges numériques</span>
+@http.status_code:[400 <span class="c-flag">TO</span> 499]</code></pre>
+
+    <div class="callout mnemo">
+      <div class="label">🧠 Mnémonique · Attribut vs tag</div>
+      <p>Un <strong>tag infra</strong> se cherche <em>sans</em> préfixe : <code>service:checkout</code>. Un <strong>attribut applicatif</strong> se cherche <em>avec</em> <code>@</code> : <code>@http.method:POST</code>. Le "@" c'est comme le "at" en anglais qui indique une adresse / un attribut précis.</p>
+    </div>
+
+    <!-- 3.3 -->
+    <h3 id="d3-live">3.3 · Live Search vs Retained Search (piqûre de rappel)</h3>
+
+    <div class="compare">
+      <div class="vs-good">
+        <div class="vs-label">Live Search</div>
+        <ul style="margin-top: 6px; font-size: 14px;">
+          <li>Fenêtre <strong>≤ 15 min</strong></li>
+          <li><strong>100%</strong> des ingested spans</li>
+          <li>Indicator "Live Search - All ingested data"</li>
+          <li>Use case : monitoring temps réel</li>
+        </ul>
+      </div>
+      <div class="vs-good" style="background: var(--dd-yellow-light); border-color: var(--dd-yellow);">
+        <div class="vs-label" style="color: #A16800;">Retained Search</div>
+        <ul style="margin-top: 6px; font-size: 14px;">
+          <li>Fenêtre <strong>&gt; 15 min</strong> (jusqu'à 15 jours)</li>
+          <li>Uniquement les spans <strong>indexés par retention filters</strong></li>
+          <li>Bascule <strong>automatique</strong> selon time range</li>
+          <li>Use case : analyse post-incident</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège très fréquent</div>
+      <p>Deux cas à distinguer :</p>
+      <ul>
+        <li><strong>APM queries dans dashboards et notebooks</strong> → basées sur <strong>TOUS les indexed spans</strong> (intelligent + custom).</li>
+        <li><strong>APM queries dans monitors (Trace Analytics)</strong> → basées <strong>UNIQUEMENT sur les custom retention filters</strong>.</li>
+      </ul>
+      <p>C'est piégeux et ça tombe à l'examen.</p>
+    </div>
+
+    <!-- 3.4 -->
+    <h3 id="d3-profviz">3.4 · Profiler — Visualisations</h3>
+
+    <p>Le Continuous Profiler propose <strong>trois visualisations principales</strong>. Chacune sert à un type de question différent.</p>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="num">Viz 1 · Par défaut</div>
+        <div class="fact">Flame Graph</div>
+        <div class="detail">Vue agrégée des stack traces. Largeur = % de ressource, couleur = intensité. <strong>Pas chronologique.</strong></div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Viz 2 · Chronologique</div>
+        <div class="fact">Timeline View</div>
+        <div class="detail">Par thread / goroutine / event loop. Voir CPU vs idle vs locked dans le temps. Utile pour thread contention et GC pauses.</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Viz 3 · Preview</div>
+        <div class="fact">Call Graph</div>
+        <div class="detail">Chaque méthode = un nœud unique. Flèches = qui appelle qui. Épaisseur = temps.</div>
+      </div>
+    </div>
+
+    <h4>Types de profils selon le langage</h4>
+    <p>CPU · Wall Time · Allocations mémoire · Live Heap · Locks · Exceptions · I/O</p>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Flame graph</div>
+      <p>Dans un flame graph du Continuous Profiler, l'ordre <strong>horizontal n'est PAS chronologique</strong>. Contrairement à un flame graph de trace APM où l'axe X représente le temps. Le profiler agrège les stack traces, il ne les ordonne pas.</p>
+    </div>
+
+    <!-- 3.5 -->
+    <h3 id="d3-deploy">3.5 · Deployment Tracking</h3>
+
+    <p>Datadog utilise le tag <code>version</code> pour tracker les déploiements automatiquement.</p>
+
+    <ul>
+      <li>Suit <strong>toutes les versions des 30 derniers jours</strong></li>
+      <li>Le tag <code>version</code> accepte n'importe quel format : semver, git SHA, custom</li>
+      <li>Comparaisons automatiques : error rate / latency / throughput par version</li>
+      <li>Strategies supportées : canary, blue-green, rolling, shadow deployments</li>
+      <li>Watchdog détecte automatiquement les <strong>faulty deployments</strong> (ML)</li>
+    </ul>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Question type</div>
+      <p><em>"Quel tag utilise-t-on pour tracker les déploiements ?"</em> → <code>version</code>. Pas <code>service</code>, pas <code>env</code>, pas <code>build</code>. Version.</p>
+    </div>
+
+    <!-- 3.6 -->
+    <h3 id="d3-error">3.6 · Error Tracking</h3>
+
+    <p>Error Tracking groupe automatiquement les erreurs similaires en <strong>"issues"</strong>. C'est un des sujets les plus testés à la certif.</p>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Les 3 tags OBLIGATOIRES</div>
+      <p>Pour qu'un span d'erreur soit traité par Error Tracking, il doit contenir <strong>exactement ces trois tags</strong> :</p>
+      <div class="fact-grid" style="margin-top: 12px;">
+        <div class="fact-card" style="border-left-color: var(--dd-red);">
+          <div class="num" style="color: #8B0F0C;">Tag 1</div>
+          <div class="fact"><code>error.type</code></div>
+          <div class="detail">Type de l'exception<br><em>Ex : NullPointerException</em></div>
+        </div>
+        <div class="fact-card" style="border-left-color: var(--dd-red);">
+          <div class="num" style="color: #8B0F0C;">Tag 2</div>
+          <div class="fact"><code>error.message</code></div>
+          <div class="detail">Message de l'erreur<br><em>Ex : "User not found"</em></div>
+        </div>
+        <div class="fact-card" style="border-left-color: var(--dd-red);">
+          <div class="num" style="color: #8B0F0C;">Tag 3</div>
+          <div class="fact"><code>error.stack</code></div>
+          <div class="detail">Stack trace complète<br><em>Au moins 2 lignes + frame nommée</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Attention aux confusions</div>
+      <p>Ce n'est <strong>PAS</strong> <code>error.msg</code>, ni <code>error.stacktrace</code>, ni <code>error.stack_trace</code>. C'est exactement <code>error.type</code>, <code>error.message</code>, <code>error.stack</code>. Les distractors du QCM jouent souvent là-dessus.</p>
+    </div>
+
+    <h4>Conditions supplémentaires</h4>
+    <ul>
+      <li>Le span doit appartenir à une <strong>trace complète</strong></li>
+      <li>La stack doit avoir <strong>au moins 2 lignes</strong> avec une frame nommée (function + filename)</li>
+      <li>Si une erreur arrive plusieurs fois dans un service, seule la <strong>top-most</strong> est gardée</li>
+    </ul>
+
+    <h4>Fingerprinting</h4>
+    <p>Datadog calcule une "empreinte" basée sur <code>error.type</code> + <code>error.message</code> + frames de la stack. Les erreurs avec la même empreinte sont groupées dans la même issue.</p>
+
+    <div class="callout quiz">
+      <div class="label">🎯 Auto-test</div>
+      <div class="quiz-question">Un client te dit : <em>"J'ai des erreurs 500 dans mon appli mais rien n'apparaît dans Error Tracking. Les traces montrent bien les erreurs."</em> Quelle est ta première check ?</div>
+      <div class="quiz-answer">
+        <strong>Réponse :</strong> Vérifier qu'un span d'erreur a bien les 3 tags <code>error.type</code>, <code>error.message</code>, <code>error.stack</code> présents ET valides. Une exception non capturée avec l'auto-instrumentation les définit auto. Mais si le client capture l'exception dans un try/catch et log manuellement, il faut set ces tags manuellement.
+      </div>
+    </div>
+
+    <!-- 3.7 -->
+    <h3 id="d3-span">3.7 · Span Summary</h3>
+    <p>Le Span Summary est un widget qui affiche :</p>
+    <ul>
+      <li>Une vue agrégée de tous les spans d'une ressource (endpoint, query, job)</li>
+      <li>Distribution de latence des requêtes</li>
+      <li>Liste des traces pour cette ressource</li>
+    </ul>
+    <p>Disponible sur la <strong>Resource Page</strong> (clic sur une resource depuis la Service Page).</p>
+
+    <p><em>Use case :</em> comprendre la composition typique d'une requête sur un endpoint. Combien de spans en moyenne ? Quelles dépendances ? Quelle distribution de latence ?</p>
+
+    <!-- 3.8 -->
+    <h3 id="d3-dash">3.8 · Service Performance Dashboards</h3>
+
+    <p>La Service Page contient plusieurs widgets OOTB :</p>
+    <ul>
+      <li><strong>Requests / Errors</strong> — throughput</li>
+      <li><strong>Latency</strong> — avec p50, p75, p90, p95, p99, max</li>
+      <li><strong>Errors</strong> par status code</li>
+      <li><strong>% of Time Spent by Downstream Service</strong></li>
+      <li><strong>Apdex</strong> (services web uniquement)</li>
+      <li><strong>Dependency Map</strong> — services amont / aval</li>
+      <li><strong>Resources List</strong> — tous les endpoints</li>
+      <li><strong>Setup Guidance</strong> — recommandations Datadog</li>
+    </ul>
+
+    <h4>Apdex Score en détail</h4>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Apdex</div>
+      <p><strong>Apdex mesure la satisfaction utilisateur</strong> basée sur les temps de réponse. Score entre <strong>0 et 1</strong>. 1 = parfait.</p>
+      <p style="margin-top: 8px;">Tu définis un seuil <strong>T</strong>. Trois catégories :</p>
+      <ul>
+        <li><strong>Satisfied</strong> : réponse &lt; T</li>
+        <li><strong>Tolerated</strong> : T ≤ réponse ≤ 4T</li>
+        <li><strong>Frustrated</strong> : réponse &gt; 4T <em>OU</em> erreur</li>
+      </ul>
+      <p style="margin-top: 8px;">Formule : <code>Apdex = (Satisfied + Tolerated/2) / Total</code></p>
+    </div>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Piège Apdex</div>
+      <ul>
+        <li>Apdex est <strong>disponible uniquement pour les services web</strong> (avec HTTP metadata).</li>
+        <li>Seuls les <strong>administrateurs Datadog</strong> peuvent définir / modifier le seuil.</li>
+        <li>Une réponse en <strong>erreur</strong> compte automatiquement comme Frustrated, peu importe le temps.</li>
+      </ul>
+    </div>
+
+    <h4>Trace Metrics (RED metrics) — rappel</h4>
+    <p>Toujours calculées sur <strong>100% du trafic</strong>, indépendamment du sampling.</p>
+    <table>
+      <thead><tr><th>Métrique</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>trace.&lt;op&gt;.hits</code></td><td>Count de requêtes</td></tr>
+        <tr><td><code>trace.&lt;op&gt;.errors</code></td><td>Count d'erreurs</td></tr>
+        <tr><td><code>trace.&lt;op&gt;.duration</code></td><td>Latence</td></tr>
+        <tr><td><code>trace.&lt;op&gt;.apdex</code></td><td>Apdex (web services uniquement)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-divider"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================= -->
+    <!-- DOMAINE 4 : TROUBLESHOOTING                   -->
+    <!-- ============================================= -->
+    <div class="domain-marker" id="d4">
+      <div class="num">04</div>
+      <div class="info">
+        <div class="eyebrow">Domaine 4</div>
+        <h2>Troubleshooting Application using APM</h2>
+      </div>
+    </div>
+    <p style="font-size: 17px; color: var(--text-muted); max-width: 700px;">Comment utiliser tout ce qu'on a vu pour résoudre des problèmes réels : trace search en incident, monitors, SLOs.</p>
+
+    <!-- 4.1 -->
+    <h3 id="d4-search">4.1 · Trace Search pendant un incident</h3>
+
+    <div class="callout scenario">
+      <div class="label">🎬 Scénario PSE · workflow type</div>
+      <ol>
+        <li>Alerte reçue → tu vas sur le service concerné.</li>
+        <li>Service Page → tu vois latency / error rate qui grimpe.</li>
+        <li>Clic sur un point du graph → option "View Traces".</li>
+        <li>Tu ouvres une trace lente / erreur → Flame graph.</li>
+        <li>Tu identifies le span coupable (barre la plus longue, en rouge).</li>
+        <li>Clic sur ce span → tu vois : tags, logs corrélés, profile (si activé), infrastructure (CPU/mem au moment de la trace).</li>
+      </ol>
+    </div>
+
+    <h4>Live Search pendant incident</h4>
+    <ul>
+      <li>Toujours en temps réel (15 min rolling)</li>
+      <li>Utile pour voir le trafic actuel</li>
+      <li>Pas de sampling : 100% des données ingérées</li>
+    </ul>
+
+    <h4>Post-mortem</h4>
+    <p>Après résolution, tu peux générer un <strong>Post Mortem Notebook</strong> depuis la Service Page. Le notebook utilise les <strong>indexed spans</strong> (gardés 15 jours), donc accessibles après coup.</p>
+
+    <h4>Investigations boostées par AI</h4>
+    <ul>
+      <li><strong>Watchdog</strong> : détecte automatiquement les anomalies</li>
+      <li><strong>Bits AI</strong> : analyse les bottlenecks (bouton "Investigate With Bits AI")</li>
+      <li><strong>Error / Latency Outliers</strong> : suggérés en haut du facet sidebar</li>
+    </ul>
+
+    <!-- 4.2 -->
+    <h3 id="d4-monitors">4.2 · Monitors &amp; Alerting</h3>
+
+    <h4>Deux grands types de monitors APM</h4>
+
+    <div class="compare">
+      <div style="background: var(--dd-blue-light); border-color: var(--dd-blue);">
+        <div class="vs-label" style="color: #0A3D91;">APM Metric Monitor</div>
+        <ul style="margin-top: 6px; font-size: 14px;">
+          <li>Basé sur les trace metrics</li>
+          <li>Calculé sur <strong>100% du trafic</strong></li>
+          <li>Alertes sur : requests/sec, errors/sec, error rate, apdex, latency percentiles</li>
+        </ul>
+      </div>
+      <div style="background: var(--dd-purple-light); border-color: var(--dd-purple);">
+        <div class="vs-label" style="color: var(--dd-purple-dark);">APM Trace Analytics Monitor</div>
+        <ul style="margin-top: 6px; font-size: 14px;">
+          <li>Basé sur les <strong>indexed spans</strong></li>
+          <li><strong>Custom retention filter uniquement</strong></li>
+          <li>Pour alerter sur des spans spécifiques (ex : spike de slow requests)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout piege">
+      <div class="label">⚠️ Rappel piège fréquent</div>
+      <p>Les Trace Analytics Monitors <strong>N'ÉVALUENT PAS</strong> les spans indexés par l'Intelligent Retention Filter. Il faut un <strong>custom retention filter</strong>. On te posera cette question sous plusieurs angles.</p>
+    </div>
+
+    <h4>Types d'alertes</h4>
+    <table>
+      <thead><tr><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Threshold Alert</strong></td><td>Au-dessus / en-dessous d'une valeur fixe</td></tr>
+        <tr><td><strong>Anomaly Alert</strong></td><td>Déviation par rapport au pattern attendu (ML)</td></tr>
+        <tr><td><strong>Outlier Alert</strong></td><td>Une source se comporte différemment du groupe</td></tr>
+        <tr><td><strong>Forecast Alert</strong></td><td>Prédit qu'une métrique dépassera un seuil dans X temps</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Anomaly Monitor en détail</h4>
+    <ul>
+      <li>Utilise un algo ML qui apprend le comportement normal</li>
+      <li>Définit une "bande" attendue</li>
+      <li>Alerte quand la métrique sort de la bande pour X minutes</li>
+      <li>Paramètres : <code>seasonality</code> (daily / weekly), <code>bounds</code>, <code>algorithm</code> (basic / agile / robust)</li>
+    </ul>
+
+    <h4>Automatic Monitors for APM</h4>
+    <ul>
+      <li>Activés automatiquement pour les nouvelles orgs</li>
+      <li>Couvrent les service entry points (spans tagués <code>span.kind:server</code> ou <code>consumer</code>)</li>
+      <li>2 monitors auto-créés :
+        <ul>
+          <li>Error rate threshold (défaut 10%)</li>
+          <li>Watchdog anomaly monitors</li>
+        </ul>
+      </li>
+    </ul>
+
+    <div class="callout retenir">
+      <div class="label">⭐ À retenir · Lier monitor ↔ service</div>
+      <p>Un monitor apparaît dans la Service Page si sa query est <strong>scopée avec le tag <code>service</code></strong> : soit dans la query (<code>service:xxx</code>), soit dans le <code>group_by</code>, soit dans les tags du monitor. Sinon le lien est cassé.</p>
+    </div>
+
+    <!-- 4.3 SLO -->
+    <h3>4.3 · SLOs — Service Level Objectives</h3>
+
+    <p>Un SLO définit une cible de fiabilité pour un service.</p>
+
+    <h4>Vocabulaire</h4>
+    <table>
+      <thead><tr><th>Terme</th><th>Définition</th></tr></thead>
+      <tbody>
+        <tr><td><strong>SLI</strong></td><td>Service Level Indicator — la métrique mesurée (ex : % requêtes &lt; 200ms)</td></tr>
+        <tr><td><strong>SLO</strong></td><td>Service Level Objective — la cible (ex : 99.9% sur 30 jours)</td></tr>
+        <tr><td><strong>SLA</strong></td><td>Service Level Agreement — contrat avec conséquences (légal)</td></tr>
+        <tr><td><strong>Error Budget</strong></td><td>Marge d'erreur autorisée (100% - target)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>3 types de SLOs</h4>
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="num">Type 1</div>
+        <div class="fact">Metric-based</div>
+        <div class="detail">SLI = good events / total events. <em>Count-based.</em></div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Type 2</div>
+        <div class="fact">Monitor-based</div>
+        <div class="detail">SLI = uptime des monitors sous-jacents. <em>Time-based.</em></div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Type 3</div>
+        <div class="fact">Time Slice</div>
+        <div class="detail">SLI = temps où le système est "good" / total. <em>Custom uptime.</em></div>
+      </div>
+    </div>
+
+    <p>Time windows possibles : <strong>7, 30, ou 90 jours</strong> (rolling).</p>
+
+    <h4>2 types d'alertes SLO</h4>
+    <table>
+      <thead><tr><th>Alerte</th><th>Trigger</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Error Budget Alert</strong></td><td>X% du budget d'erreur consommé (ex : 75%)</td></tr>
+        <tr><td><strong>Burn Rate Alert</strong></td><td>Vitesse de consommation (ex : burn rate &gt; 14.4 sur 1h)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout mnemo">
+      <div class="label">🧠 Burn rate en clair</div>
+      <p><strong>Burn rate = 1</strong> → tu consommes ton budget pile à la fin de la fenêtre. Rythme normal. <strong>Burn rate = 14.4</strong> → à ce rythme, tu épuises 100% du budget en seulement <strong>2 jours</strong> sur une fenêtre de 30 jours. Signal d'alarme fort.</p>
+    </div>
+
+    <div class="section-divider"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- ============================================= -->
+    <!-- BONUS : PIÈGES CLASSIQUES                     -->
+    <!-- ============================================= -->
+    <div class="domain-marker" id="pieges">
+      <div class="num">05</div>
+      <div class="info">
+        <div class="eyebrow">Bonus · Récap</div>
+        <h2>Les pièges classiques du QCM</h2>
+      </div>
+    </div>
+
+    <p>Ceux qu'on confond très facilement. Relis cette section juste avant l'examen.</p>
+
+    <table>
+      <thead><tr><th>❌ Erreur fréquente</th><th>✅ Bonne réponse</th></tr></thead>
+      <tbody>
+        <tr><td>"Le profiler tourne via l'Agent"</td><td>Non, via la <strong>tracing library</strong></td></tr>
+        <tr><td>"Les RED metrics sont sampled"</td><td>Non, calculées sur <strong>100%</strong> du trafic</td></tr>
+        <tr><td>"Tous les indexed spans = Analytics Monitor"</td><td>Non, seulement les <strong>custom retention filters</strong></td></tr>
+        <tr><td>"Live Search = 24h"</td><td>Non, <strong>15 minutes</strong> rolling</td></tr>
+        <tr><td>"error.msg pour Error Tracking"</td><td>Non, <strong>error.message</strong></td></tr>
+        <tr><td>"javaagent peut être n'importe où"</td><td>Non, <strong>AVANT -jar</strong></td></tr>
+        <tr><td>"DD_TRACE_PROFILING_ENABLED"</td><td>Non, <strong>DD_PROFILING_ENABLED</strong></td></tr>
+        <tr><td>"Apdex tolerated = &gt; 2T"</td><td>Non, <strong>T ≤ tolerated ≤ 4T</strong></td></tr>
+        <tr><td>"version c'est optionnel"</td><td>Non, <strong>obligatoire</strong> pour le deployment tracking</td></tr>
+        <tr><td>"Apdex marche pour tous les services"</td><td>Non, <strong>web services uniquement</strong></td></tr>
+      </tbody>
+    </table>
+
+    <!-- 15 FAITS -->
+    <h3>Les 15 faits à connaître par cœur</h3>
+
+    <div class="fact-grid">
+      <div class="fact-card">
+        <div class="num">Fait 01</div>
+        <div class="fact">Port 8126 = traces</div>
+        <div class="detail">Port 8125 = runtime metrics (DogStatsD)</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 02</div>
+        <div class="fact">-javaagent AVANT -jar</div>
+        <div class="detail">Option JVM, pas argument app</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 03</div>
+        <div class="fact">DD_PROFILING_ENABLED=true</div>
+        <div class="detail">Méthode universelle pour activer profiler</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 04</div>
+        <div class="fact">Live Search = 15 min</div>
+        <div class="detail">Rolling window, 100% ingested</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 05</div>
+        <div class="fact">Retention = 15 jours</div>
+        <div class="detail">Sur indexed spans par défaut</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 06</div>
+        <div class="fact">150 GB + 1M spans</div>
+        <div class="detail">Inclus par APM host / mois</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 07</div>
+        <div class="fact">Intelligent Filter toujours ON</div>
+        <div class="detail">Mais PAS utilisable en Analytics Monitor</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 08</div>
+        <div class="fact">3 tags Error Tracking</div>
+        <div class="detail">error.type, error.message, error.stack</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 09</div>
+        <div class="fact">3 tags UST</div>
+        <div class="detail">env, service, version</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 10</div>
+        <div class="fact">Tag version = deployment tracking</div>
+        <div class="detail">Pas build, pas release</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 11</div>
+        <div class="fact">Tag service = lien monitor↔page</div>
+        <div class="detail">Dans query, group_by ou tags</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 12</div>
+        <div class="fact">RED metrics = 100% trafic</div>
+        <div class="detail">Toujours, peu importe sampling</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 13</div>
+        <div class="fact">Apdex = web services only</div>
+        <div class="detail">Seuils définis par admin</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 14</div>
+        <div class="fact">Apdex Frustrated = &gt;4T OU erreur</div>
+        <div class="detail">Une erreur = automatiquement Frustrated</div>
+      </div>
+      <div class="fact-card">
+        <div class="num">Fait 15</div>
+        <div class="fact">OTel SDK pour langages non supportés</div>
+        <div class="detail">Elixir, Rust → OpenTelemetry</div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST -->
+    <h3 id="checklist">Checklist finale de préparation</h3>
+    <p>Avant l'examen, vérifie que tu peux répondre "oui" à chaque ligne :</p>
+
+    <ul class="checklist">
+      <li>Expliquer la différence entre ingestion, sampling, et retention</li>
+      <li>Citer les 3 tags UST et leur rôle</li>
+      <li>Citer les 3 tags obligatoires pour Error Tracking</li>
+      <li>Expliquer où mettre <code>-javaagent</code> dans une commande Java et pourquoi</li>
+      <li>Activer le profiler en une variable d'environnement</li>
+      <li>Différencier Live Search et Retained Search</li>
+      <li>Calculer un Apdex score donné un T et une distribution</li>
+      <li>Différencier APM Metric Monitor et Trace Analytics Monitor</li>
+      <li>Expliquer pourquoi un span en Intelligent Retention ne déclenche pas d'Analytics Monitor</li>
+      <li>Décrire le rôle de <code>dd.service.mapping</code></li>
+      <li>Expliquer comment OpenTelemetry s'intègre avec Datadog</li>
+      <li>Citer les 3 visualisations du Continuous Profiler</li>
+      <li>Décrire les 3 types de SLOs</li>
+      <li>Comprendre burn rate vs error budget alerts</li>
+      <li>Savoir quand utiliser un Anomaly Monitor plutôt qu'un Threshold</li>
+    </ul>
+
+    <!-- STRATEGY -->
+    <h3 id="strategy">Stratégie d'examen — Le jour J</h3>
+
+    <div class="callout success">
+      <div class="label">✅ 1 · Lecture attentive des questions</div>
+      <p>Les mots forts <strong>"Always" / "Never" / "Only" / "PRIMARY" / "BEST" / "MINIMUM"</strong> changent complètement le sens d'une question. Repère-les.</p>
+    </div>
+
+    <div class="callout success">
+      <div class="label">✅ 2 · Élimination des distractors</div>
+      <p>Souvent 2 réponses sur 4 sont clairement fausses. Tu te retrouves à choisir entre 2 plausibles. Cherche le <strong>détail technique précis</strong> qui différencie (ex : <code>error.msg</code> vs <code>error.message</code>).</p>
+    </div>
+
+    <div class="callout success">
+      <div class="label">✅ 3 · Syntaxe exacte</div>
+      <p>Pour les questions de commandes / variables d'env :</p>
+      <ul>
+        <li>Vérifie l'orthographe (<code>DD_PROFILING_ENABLED</code> pas <code>DD_PROFILE_ENABLED</code>)</li>
+        <li>Vérifie l'ordre des arguments (<code>-javaagent</code> avant <code>-jar</code>)</li>
+        <li>Vérifie la casse (<code>DD_ENV</code> pas <code>dd_env</code>)</li>
+      </ul>
+    </div>
+
+    <div class="callout success">
+      <div class="label">✅ 4 · Gestion du temps</div>
+      <p>90 questions / 120 min ≈ <strong>80 secondes par question</strong>. Si tu hésites plus de 90 sec sur une question → flag-la et reviens plus tard. Réserve <strong>15 min à la fin</strong> pour revoir les questions flaguées.</p>
+    </div>
+
+    <div class="callout success">
+      <div class="label">✅ 5 · Trust ton instinct</div>
+      <p>La première intuition est souvent la bonne. Ne change pas une réponse sauf si tu as une <strong>raison concrète</strong> (nouvelle info d'une autre question, détail que tu avais raté).</p>
+    </div>
+
+    <!-- CLOSING -->
+    <div style="background: linear-gradient(135deg, #4A1D82 0%, #632CA6 100%); color: #fff; padding: 40px; border-radius: 16px; margin-top: 60px; text-align: center;">
+      <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; color: #F6B41F; font-weight: 600; margin-bottom: 12px;">Bonne chance</div>
+      <h3 style="color: #fff; margin: 0 0 16px 0; font-size: 28px;">Tu es prêt.</h3>
+      <p style="opacity: 0.9; max-width: 500px; margin: 0 auto;">Ce cours + les ressources doc + le practice exam refait 1-2 fois = tu passes largement. Ton expérience de PSE joue en ta faveur : tu connais déjà le contexte réel derrière chaque concept.</p>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
